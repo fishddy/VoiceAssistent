@@ -26,9 +26,9 @@ public class PiperVoiceCatalogTests
     }
 
     [Fact]
-    public void Selected_Off_ReturnsNoVoices()
+    public void Selected_ReadingAloudDisabled_ReturnsNoVoices()
     {
-        Assert.Empty(PiperVoiceCatalog.Selected(new SpeechSettings { AnswerVoice = AnswerVoice.Off }));
+        Assert.Empty(PiperVoiceCatalog.Selected(new SpeechSettings { ReadAnswersAloud = false }));
     }
 
     [Theory]

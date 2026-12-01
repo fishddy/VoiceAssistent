@@ -15,6 +15,7 @@ public class SettingsLoaderTests
         Assert.Null(settings.Speech.WakePhraseCulture);
         Assert.Null(settings.Speech.TranscriptionLanguage);
         Assert.Equal(TranscriptionModel.LargeV3Turbo, settings.Speech.TranscriptionModel);
+        Assert.True(settings.Speech.ReadAnswersAloud);
         Assert.Equal(AnswerVoice.Automatic, settings.Speech.AnswerVoice);
         Assert.Equal(0.25f, settings.Speech.AnswerVolume);
         Assert.True(settings.Updates.InstallAutomatically);
@@ -96,9 +97,10 @@ public class SettingsLoaderTests
     public void Parse_AnswerVoices_AreRead()
     {
         var settings = SettingsLoader.Parse(
-            """{ "Speech": { "AnswerVoice": "Off", "GermanVoice": "de_DE-ramona-low", "EnglishVoice": "en_US-ryan-medium", "AnswerVolume": 0.4 } }""");
+            """{ "Speech": { "ReadAnswersAloud": false, "AnswerVoice": "English", "GermanVoice": "de_DE-ramona-low", "EnglishVoice": "en_US-ryan-medium", "AnswerVolume": 0.4 } }""");
 
-        Assert.Equal(AnswerVoice.Off, settings.Speech.AnswerVoice);
+        Assert.False(settings.Speech.ReadAnswersAloud);
+        Assert.Equal(AnswerVoice.English, settings.Speech.AnswerVoice);
         Assert.Equal("de_DE-ramona-low", settings.Speech.GermanVoice);
         Assert.Equal("en_US-ryan-medium", settings.Speech.EnglishVoice);
         Assert.Equal(0.4f, settings.Speech.AnswerVolume);

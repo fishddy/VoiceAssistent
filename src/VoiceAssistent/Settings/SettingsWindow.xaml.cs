@@ -43,6 +43,7 @@ public partial class SettingsWindow : Window
         Select(CornerBox, SettingsChoices.Corners, _currentSettings.Overlay.Corner);
         Select(LanguageBox, SettingsChoices.Languages(supportedLanguages), _currentSettings.Speech.TranscriptionLanguage);
         Select(ModelBox, SettingsChoices.Models, _currentSettings.Speech.TranscriptionModel);
+        ReadAnswersAloudBox.IsChecked = _currentSettings.Speech.ReadAnswersAloud;
         Select(AnswerVoiceBox, SettingsChoices.AnswerVoices, _currentSettings.Speech.AnswerVoice);
         Select(GermanVoiceBox, SettingsChoices.Voices(SpokenLanguage.German), _currentSettings.Speech.GermanVoice);
         Select(EnglishVoiceBox, SettingsChoices.Voices(SpokenLanguage.English), _currentSettings.Speech.EnglishVoice);
@@ -131,6 +132,7 @@ public partial class SettingsWindow : Window
                 ClosePhrases = PhraseList.Parse(ClosePhrasesBox.Text),
                 TranscriptionLanguage = SelectedValue<string?>(LanguageBox),
                 TranscriptionModel = SelectedValue<TranscriptionModel>(ModelBox),
+                ReadAnswersAloud = ReadAnswersAloudBox.IsChecked == true,
                 AnswerVoice = SelectedValue<AnswerVoice>(AnswerVoiceBox),
                 GermanVoice = SelectedValue<string>(GermanVoiceBox),
                 EnglishVoice = SelectedValue<string>(EnglishVoiceBox),

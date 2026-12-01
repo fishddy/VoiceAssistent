@@ -29,8 +29,7 @@ public static class SettingsChoices
     [
         new("German or English, matching the answer", AnswerVoice.Automatic),
         new("Always the German voice", AnswerVoice.German),
-        new("Always the English voice", AnswerVoice.English),
-        new("Off – don't read answers aloud", AnswerVoice.Off)
+        new("Always the English voice", AnswerVoice.English)
     ];
 
     public static IReadOnlyList<Choice<string>> Voices(SpokenLanguage language) =>

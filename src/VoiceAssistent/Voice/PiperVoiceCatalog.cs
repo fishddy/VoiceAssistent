@@ -49,12 +49,15 @@ public static class PiperVoiceCatalog
     public static bool Contains(SpokenLanguage language, string? voiceId) =>
         VoicesFor(language).Any(voice => voice.Id == voiceId);
 
-    public static IReadOnlyList<PiperVoice> Selected(SpeechSettings settings) => settings.AnswerVoice switch
+    public static IReadOnlyList<PiperVoice> Selected(SpeechSettings settings) => settings.ReadAnswersAloud
+        ? SelectedForLanguages(settings)
+        : [];
+
+    private static IReadOnlyList<PiperVoice> SelectedForLanguages(SpeechSettings settings) => settings.AnswerVoice switch
     {
         AnswerVoice.Automatic => [Find(SpokenLanguage.German, settings.GermanVoice), Find(SpokenLanguage.English, settings.EnglishVoice)],
         AnswerVoice.German => [Find(SpokenLanguage.German, settings.GermanVoice)],
         AnswerVoice.English => [Find(SpokenLanguage.English, settings.EnglishVoice)],
-        AnswerVoice.Off => [],
         _ => throw new ArgumentOutOfRangeException(nameof(settings), settings.AnswerVoice, "Unknown answer voice.")
     };
 

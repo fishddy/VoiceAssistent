@@ -4,6 +4,5 @@ public enum AnswerVoice
 {
     Automatic,
     German,
-    English,
-    Off
+    English
 }

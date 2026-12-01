@@ -89,7 +89,7 @@ The tray settings window changes the most common options:
 - **Phrases**: the phrases that open the box and the phrases that close it, one per line.
 - **ChatGPT**: the instructions sent with each question and the pause before sending.
 - **Speech recognition**: the transcription language and the Whisper model. Larger models are more accurate but slower.
-- **Spoken answers**: whether answers are read in German, English or both, or not at all, which German and English voice to use, and how loud they are.
+- **Spoken answers**: a checkbox to turn reading aloud on or off, whether answers are read in German, English or both, which German and English voice to use, and how loud they are.
 - **Updates**: whether new versions are installed automatically when the app starts, and the installed version.
 
 Saving restarts the listener with the new settings. Settings are saved to `%APPDATA%\VoiceAssistent\appsettings.json`. Once that file exists, it is used instead of the bundled defaults.
@@ -107,7 +107,8 @@ The bundled defaults live in `appsettings.json` next to the executable (`src/Voi
 | `Speech.ClosePhrases` | `["thanks james", "danke james"]` | The overlay closes when a transcribed sentence ends with one of these phrases. Case and punctuation are ignored; the phrase must be whole words. |
 | `Speech.TranscriptionLanguage` | `null` | Whisper language code such as `de` or `en`, `auto` to detect it, or `null` for the Windows display language. |
 | `Speech.TranscriptionModel` | `LargeV3Turbo` | `LargeV3Turbo`, `Medium`, `Small` or `Base`. |
-| `Speech.AnswerVoice` | `Automatic` | `Automatic` reads each answer with the German or English voice, depending on its words. `German` or `English` always uses that voice, and `Off` doesn't read answers aloud. When the answer gives no clear hint, the transcription language decides. |
+| `Speech.ReadAnswersAloud` | `true` | Read ChatGPT's answers aloud. When `false`, no voices are downloaded. |
+| `Speech.AnswerVoice` | `Automatic` | `Automatic` reads each answer with the German or English voice, depending on its words. `German` or `English` always uses that voice. When the answer gives no clear hint, the transcription language decides. |
 | `Speech.GermanVoice` | `de_DE-thorsten-medium` | German voice: `de_DE-thorsten-medium`, `de_DE-thorsten-high`, `de_DE-karlsson-low`, `de_DE-pavoque-low`, `de_DE-kerstin-low`, `de_DE-ramona-low` or `de_DE-eva_k-x_low`. |
 | `Speech.EnglishVoice` | `en_US-lessac-medium` | English voice: `en_US-lessac-medium`, `en_US-lessac-high`, `en_US-amy-medium`, `en_US-kristin-medium`, `en_US-ljspeech-medium`, `en_US-hfc_female-medium`, `en_US-ryan-medium`, `en_US-joe-medium`, `en_US-john-medium`, `en_US-norman-medium`, `en_US-bryce-medium`, `en_US-hfc_male-medium`, `en_GB-alba-medium`, `en_GB-cori-medium`, `en_GB-jenny_dioco-medium`, `en_GB-alan-medium` or `en_GB-northern_english_male-medium`. You can listen to them at the [Piper voice samples](https://rhasspy.github.io/piper-samples/). |
 | `Speech.AnswerVolume` | `0.25` | Volume of the spoken answers, from `0` (silent) to `1` (full volume). It is relative to the Windows volume. |

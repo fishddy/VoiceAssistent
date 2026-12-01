@@ -18,6 +18,8 @@ public sealed record SpeechSettings
 
     public TranscriptionModel TranscriptionModel { get; init; } = TranscriptionModel.LargeV3Turbo;
 
+    public bool ReadAnswersAloud { get; init; } = true;
+
     public AnswerVoice AnswerVoice { get; init; } = AnswerVoice.Automatic;
 
     public string GermanVoice { get; init; } = PiperVoiceCatalog.DefaultGermanVoiceId;
@@ -41,7 +43,7 @@ public sealed record SpeechSettings
             "Speech.TranscriptionModel is not a known model.");
         InvalidSettingsException.ThrowUnless(
             Enum.IsDefined(AnswerVoice),
-            "Speech.AnswerVoice must be Automatic, German, English or Off.");
+            "Speech.AnswerVoice must be Automatic, German or English.");
         InvalidSettingsException.ThrowUnless(
             PiperVoiceCatalog.Contains(SpokenLanguage.German, GermanVoice),
             "Speech.GermanVoice is not a known German voice.");
