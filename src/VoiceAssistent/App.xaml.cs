@@ -4,6 +4,7 @@ using VoiceAssistent.Configuration;
 using VoiceAssistent.Overlay;
 using VoiceAssistent.Settings;
 using VoiceAssistent.Speech;
+using VoiceAssistent.Updates;
 
 namespace VoiceAssistent;
 
@@ -36,6 +37,11 @@ public partial class App : Application
         }
 
         _trayIcon = new TrayIcon(ApplicationName, OpenSettings, () => Shutdown());
+        if (TryHandOverToPerUserCopy() || await TryInstallUpdateAsync())
+        {
+            return;
+        }
+
         await RestartPipelineAsync();
     }
 
@@ -45,6 +51,68 @@ public partial class App : Application
         _chatGptBrowser.Dispose();
         _trayIcon?.Dispose();
         base.OnExit(e);
+    }
+
+    private bool TryHandOverToPerUserCopy()
+    {
+        if (!ApplicationUpdater.IsSupported || ApplicationUpdater.FindNewerPerUserCopy() is not { } perUserCopy)
+        {
+            return false;
+        }
+
+        ApplicationUpdater.Start(perUserCopy);
+        Shutdown();
+        return true;
+    }
+
+    private async Task<bool> TryInstallUpdateAsync()
+    {
+        if (!ApplicationUpdater.IsSupported || !_settings.Updates.InstallAutomatically)
+        {
+            return false;
+        }
+
+        ApplicationUpdater.RemoveReplacedExecutables();
+        var trayIcon = _trayIcon!;
+        ReleaseInfo? release;
+        try
+        {
+            release = await ApplicationUpdater.FindNewerReleaseAsync(CancellationToken.None);
+        }
+        catch (UpdateException)
+        {
+            return false;
+        }
+
+        if (release is null)
+        {
+            return false;
+        }
+
+        trayIcon.SetToolTip($"{ApplicationName} - updating to {release.Version}…");
+        var progressWindow = new DownloadProgressWindow($"Updating to version {release.Version}…");
+        progressWindow.Show();
+        string installedPath;
+        try
+        {
+            installedPath = await ApplicationUpdater.InstallAsync(
+                release,
+                new Progress<int>(progressWindow.ShowPercent),
+                CancellationToken.None);
+        }
+        catch (UpdateException exception)
+        {
+            trayIcon.ShowNotification(ApplicationName, exception.Message);
+            return false;
+        }
+        finally
+        {
+            progressWindow.Close();
+        }
+
+        ApplicationUpdater.Start(installedPath);
+        Shutdown();
+        return true;
     }
 
     private async void OpenSettings()
@@ -91,11 +159,11 @@ public partial class App : Application
     {
         var trayIcon = _trayIcon!;
         DownloadProgressWindow? downloadProgressWindow = null;
-        if (!WhisperModelStore.IsDownloaded(settings.Speech.TranscriptionModel))
+        if (!AssistantPipeline.HasDownloadedModels(settings.Speech))
         {
-            trayIcon.SetToolTip($"{ApplicationName} - downloading speech model…");
-            trayIcon.ShowNotification(ApplicationName, "Downloading the speech model. This happens once and can take a few minutes.");
-            downloadProgressWindow = new DownloadProgressWindow();
+            trayIcon.SetToolTip($"{ApplicationName} - downloading speech models…");
+            trayIcon.ShowNotification(ApplicationName, "Downloading the speech models. This happens once and can take a few minutes.");
+            downloadProgressWindow = new DownloadProgressWindow("Downloading speech models…");
             downloadProgressWindow.Show();
         }
         else

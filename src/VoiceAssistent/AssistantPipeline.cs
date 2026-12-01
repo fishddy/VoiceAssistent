@@ -5,14 +5,18 @@ using VoiceAssistent.Chat;
 using VoiceAssistent.Configuration;
 using VoiceAssistent.Overlay;
 using VoiceAssistent.Speech;
+using VoiceAssistent.Voice;
 
 namespace VoiceAssistent;
 
 public sealed class AssistantPipeline : IAsyncDisposable
 {
+    private const string GermanLanguageCode = "de";
+
     private WhisperTranscriber? _transcriber;
     private DictationSession? _dictation;
     private WakePhraseVerifier? _wakePhraseVerifier;
+    private PiperAnswerSpeaker? _answerSpeaker;
     private MicrophoneCapture? _capture;
     private BlockingAudioStream? _wakePhraseAudio;
     private WakePhraseListener? _wakePhraseListener;
@@ -24,6 +28,10 @@ public sealed class AssistantPipeline : IAsyncDisposable
     }
 
     public string InputDeviceName => _capture?.DeviceName ?? string.Empty;
+
+    public static bool HasDownloadedModels(SpeechSettings settings) =>
+        WhisperModelStore.IsDownloaded(settings.TranscriptionModel)
+        && PiperVoiceCatalog.Selected(settings).All(PiperVoiceStore.IsDownloaded);
 
     public static async Task<AssistantPipeline> StartAsync(
         AssistantSettings settings,
@@ -52,6 +60,7 @@ public sealed class AssistantPipeline : IAsyncDisposable
         }
 
         _controller?.Dispose();
+        _answerSpeaker?.Dispose();
         _batcher?.Dispose();
         _capture?.Dispose();
         _wakePhraseAudio?.Complete();
@@ -72,6 +81,31 @@ public sealed class AssistantPipeline : IAsyncDisposable
     private static string ResolveTranscriptionLanguage(SpeechSettings settings) =>
         settings.TranscriptionLanguage ?? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 
+    private static SpokenLanguage ResolveFallbackAnswerLanguage(SpeechSettings settings) =>
+        ResolveTranscriptionLanguage(settings) == GermanLanguageCode ? SpokenLanguage.German : SpokenLanguage.English;
+
+    private static async Task<PiperAnswerSpeaker?> LoadAnswerSpeakerAsync(
+        SpeechSettings settings,
+        IProgress<int> downloadPercent)
+    {
+        var voices = PiperVoiceCatalog.Selected(settings);
+        if (voices.Count == 0)
+        {
+            return null;
+        }
+
+        var voiceDirectories = new Dictionary<PiperVoice, string>();
+        foreach (var voice in voices)
+        {
+            voiceDirectories[voice] = await PiperVoiceStore.EnsureDownloadedAsync(voice, downloadPercent, CancellationToken.None);
+        }
+
+        return await PiperAnswerSpeaker.LoadAsync(
+            voiceDirectories,
+            ResolveFallbackAnswerLanguage(settings),
+            settings.AnswerVolume);
+    }
+
     private async Task BuildAsync(
         AssistantSettings settings,
         IChatPageProvider chatPages,
@@ -88,6 +122,7 @@ public sealed class AssistantPipeline : IAsyncDisposable
             MicrophoneCapture.SampleRate);
         _dictation = new DictationSession(_transcriber, MicrophoneCapture.SampleRate);
         _wakePhraseVerifier = new WakePhraseVerifier(_transcriber, settings.Speech.WakePhrases);
+        _answerSpeaker = await LoadAnswerSpeakerAsync(settings.Speech, modelDownloadPercent);
 
         _wakePhraseListener = new WakePhraseListener(settings.Speech);
         _wakePhraseAudio = new BlockingAudioStream();
@@ -100,6 +135,7 @@ public sealed class AssistantPipeline : IAsyncDisposable
             new OverlayWindow(settings.Overlay),
             new ClosePhraseDetector(settings.Speech.ClosePhrases),
             new ChatGptWebAssistant(chatPages, settings.Chat.Instructions, ChatGptTimings.Default),
+            (IAnswerSpeaker?)_answerSpeaker ?? SilentAnswerSpeaker.Instance,
             _batcher,
             dispatcher);
 

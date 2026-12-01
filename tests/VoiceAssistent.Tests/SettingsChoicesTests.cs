@@ -51,4 +51,13 @@ public class SettingsChoicesTests
         Assert.Equal(Enum.GetValues<TranscriptionModel>().Order(), models.Order());
         Assert.Equal(models.Count, models.Select(WhisperModelStore.GetFileName).Distinct().Count());
     }
+
+    [Fact]
+    public void AnswerVoices_CoverEveryAnswerVoiceWithAutomaticFirst()
+    {
+        var voices = SettingsChoices.AnswerVoices.Select(choice => choice.Value).ToList();
+
+        Assert.Equal(AnswerVoice.Automatic, voices[0]);
+        Assert.Equal(Enum.GetValues<AnswerVoice>().Order(), voices.Order());
+    }
 }

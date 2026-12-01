@@ -5,6 +5,8 @@ using System.Windows.Controls;
 using VoiceAssistent.Audio;
 using VoiceAssistent.Configuration;
 using VoiceAssistent.Speech;
+using VoiceAssistent.Updates;
+using VoiceAssistent.Voice;
 
 namespace VoiceAssistent.Settings;
 
@@ -12,6 +14,7 @@ public partial class SettingsWindow : Window
 {
     private const double LevelDecayPerUpdate = 0.08;
     private const string LevelHint = "Speak to check that the level moves.";
+    private const double PercentPerUnit = 100;
 
     private readonly AssistantSettings _currentSettings;
     private MicrophoneCapture? _levelMonitor;
@@ -40,6 +43,13 @@ public partial class SettingsWindow : Window
         Select(CornerBox, SettingsChoices.Corners, _currentSettings.Overlay.Corner);
         Select(LanguageBox, SettingsChoices.Languages(supportedLanguages), _currentSettings.Speech.TranscriptionLanguage);
         Select(ModelBox, SettingsChoices.Models, _currentSettings.Speech.TranscriptionModel);
+        Select(AnswerVoiceBox, SettingsChoices.AnswerVoices, _currentSettings.Speech.AnswerVoice);
+        Select(GermanVoiceBox, SettingsChoices.Voices(SpokenLanguage.German), _currentSettings.Speech.GermanVoice);
+        Select(EnglishVoiceBox, SettingsChoices.Voices(SpokenLanguage.English), _currentSettings.Speech.EnglishVoice);
+        AnswerVolumeSlider.Value = _currentSettings.Speech.AnswerVolume * PercentPerUnit;
+        InstallUpdatesBox.IsChecked = _currentSettings.Updates.InstallAutomatically;
+        VersionText.Text = $"Installed version: {ApplicationUpdater.CurrentVersion.ToString(3)}";
+        ShowAnswerVolume();
         MarginBox.Text = _currentSettings.Overlay.Margin.ToString(CultureInfo.CurrentCulture);
         WakePhrasesBox.Text = PhraseList.Format(_currentSettings.Speech.WakePhrases);
         ClosePhrasesBox.Text = PhraseList.Format(_currentSettings.Speech.ClosePhrases);
@@ -49,6 +59,16 @@ public partial class SettingsWindow : Window
 
     private static bool TryParseNumber(string text, out double value) =>
         double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out value);
+
+    private void OnAnswerVolumeChanged(object sender, RoutedPropertyChangedEventArgs<double> e) => ShowAnswerVolume();
+
+    private void ShowAnswerVolume()
+    {
+        if (AnswerVolumeText is not null)
+        {
+            AnswerVolumeText.Text = $"{AnswerVolumeSlider.Value:0} %";
+        }
+    }
 
     private void OnInputDeviceChanged(object sender, SelectionChangedEventArgs e)
     {
@@ -110,8 +130,13 @@ public partial class SettingsWindow : Window
                 WakePhrases = PhraseList.Parse(WakePhrasesBox.Text),
                 ClosePhrases = PhraseList.Parse(ClosePhrasesBox.Text),
                 TranscriptionLanguage = SelectedValue<string?>(LanguageBox),
-                TranscriptionModel = SelectedValue<TranscriptionModel>(ModelBox)
+                TranscriptionModel = SelectedValue<TranscriptionModel>(ModelBox),
+                AnswerVoice = SelectedValue<AnswerVoice>(AnswerVoiceBox),
+                GermanVoice = SelectedValue<string>(GermanVoiceBox),
+                EnglishVoice = SelectedValue<string>(EnglishVoiceBox),
+                AnswerVolume = (float)(AnswerVolumeSlider.Value / PercentPerUnit)
             },
+            Updates = _currentSettings.Updates with { InstallAutomatically = InstallUpdatesBox.IsChecked == true },
             Chat = _currentSettings.Chat with
             {
                 Instructions = ChatInstructionsBox.Text.Trim(),

@@ -29,6 +29,17 @@ public static class AudioSamples
         return samples;
     }
 
+    public static float[] Scale(ReadOnlySpan<float> samples, float factor)
+    {
+        var scaled = new float[samples.Length];
+        for (var index = 0; index < samples.Length; index++)
+        {
+            scaled[index] = samples[index] * factor;
+        }
+
+        return scaled;
+    }
+
     public static float RootMeanSquare(ReadOnlySpan<float> samples)
     {
         if (samples.IsEmpty)

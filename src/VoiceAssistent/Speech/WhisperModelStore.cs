@@ -7,15 +7,7 @@ namespace VoiceAssistent.Speech;
 
 public static class WhisperModelStore
 {
-    private const string ApplicationFolderName = "VoiceAssistent";
-    private const string ModelFolderName = "Models";
     private const string PartialDownloadExtension = ".part";
-    private static readonly TimeSpan DownloadTimeout = TimeSpan.FromHours(1);
-
-    private static readonly string ModelDirectory = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        ApplicationFolderName,
-        ModelFolderName);
 
     public static bool IsDownloaded(TranscriptionModel model) => File.Exists(GetModelPath(model));
 
@@ -30,25 +22,19 @@ public static class WhisperModelStore
             return modelPath;
         }
 
-        Directory.CreateDirectory(ModelDirectory);
+        Directory.CreateDirectory(ModelFolder.Path);
         var partialPath = modelPath + PartialDownloadExtension;
         var (type, quantization) = Describe(model);
 
-        var lengthRecorder = new ResponseLengthRecorder(new HttpClientHandler());
-        using var httpClient = new HttpClient(lengthRecorder) { Timeout = DownloadTimeout };
-        var downloader = new WhisperGgmlDownloader(httpClient);
+        using var downloadClient = new ProgressDownloadClient();
+        var downloader = new WhisperGgmlDownloader(downloadClient.HttpClient);
 
         try
         {
             await using (var source = await downloader.GetGgmlModelAsync(type, quantization, cancellationToken))
             await using (var target = File.Create(partialPath))
             {
-                await ProgressStreamCopier.CopyAsync(
-                    source,
-                    target,
-                    lengthRecorder.ContentLength,
-                    downloadPercent,
-                    cancellationToken);
+                await downloadClient.CopyAsync(source, target, downloadPercent, cancellationToken);
             }
 
             File.Move(partialPath, modelPath, overwrite: true);
@@ -66,7 +52,7 @@ public static class WhisperModelStore
         return $"ggml-{type}-{quantization}.bin".ToLowerInvariant();
     }
 
-    private static string GetModelPath(TranscriptionModel model) => Path.Combine(ModelDirectory, GetFileName(model));
+    private static string GetModelPath(TranscriptionModel model) => Path.Combine(ModelFolder.Path, GetFileName(model));
 
     private static (GgmlType Type, QuantizationType Quantization) Describe(TranscriptionModel model) => model switch
     {

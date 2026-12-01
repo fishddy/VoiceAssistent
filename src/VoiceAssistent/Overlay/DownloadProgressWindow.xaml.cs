@@ -6,11 +6,13 @@ namespace VoiceAssistent.Overlay;
 public partial class DownloadProgressWindow : Window
 {
     private const double ScreenMargin = 24;
-    private const string StatusPrefix = "Downloading speech model…";
+    private readonly string _status;
 
-    public DownloadProgressWindow()
+    public DownloadProgressWindow(string status)
     {
+        _status = status;
         InitializeComponent();
+        StatusText.Text = status;
         SourceInitialized += (_, _) => NativeWindowStyles.MakeNonActivatingToolWindow(this);
         SizeChanged += (_, _) => PositionInTopRightCorner();
     }
@@ -19,7 +21,7 @@ public partial class DownloadProgressWindow : Window
     {
         DownloadBar.IsIndeterminate = false;
         DownloadBar.Value = percent;
-        StatusText.Text = $"{StatusPrefix} {percent} %";
+        StatusText.Text = $"{_status} {percent} %";
     }
 
     private void PositionInTopRightCorner()

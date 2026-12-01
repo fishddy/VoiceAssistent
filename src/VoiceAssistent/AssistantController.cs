@@ -2,6 +2,7 @@ using System.Windows.Threading;
 using VoiceAssistent.Chat;
 using VoiceAssistent.Overlay;
 using VoiceAssistent.Speech;
+using VoiceAssistent.Voice;
 
 namespace VoiceAssistent;
 
@@ -13,6 +14,7 @@ public sealed class AssistantController : IDisposable
     private readonly OverlayWindow _overlay;
     private readonly ClosePhraseDetector _closePhraseDetector;
     private readonly IChatAssistant _chat;
+    private readonly IAnswerSpeaker _answerSpeaker;
     private readonly UtteranceBatcher _batcher;
     private readonly Dispatcher _dispatcher;
     private readonly TranscriptBuffer _pendingText = new();
@@ -25,6 +27,7 @@ public sealed class AssistantController : IDisposable
         OverlayWindow overlay,
         ClosePhraseDetector closePhraseDetector,
         IChatAssistant chat,
+        IAnswerSpeaker answerSpeaker,
         UtteranceBatcher batcher,
         Dispatcher dispatcher)
     {
@@ -34,6 +37,7 @@ public sealed class AssistantController : IDisposable
         _overlay = overlay;
         _closePhraseDetector = closePhraseDetector;
         _chat = chat;
+        _answerSpeaker = answerSpeaker;
         _batcher = batcher;
         _dispatcher = dispatcher;
 
@@ -115,6 +119,8 @@ public sealed class AssistantController : IDisposable
     private void OnTranscriptionFailed(object? sender, string message) =>
         _dispatcher.InvokeAsync(() => _overlay.ShowError(message));
 
+    private void OnSpeakingFailed(string message) => _dispatcher.InvokeAsync(() => _overlay.ShowError(message));
+
     private void OnBatchReady(object? sender, EventArgs e) => _dispatcher.InvokeAsync(SubmitQuestion);
 
     private bool IsCollectingQuestion => _conversation is { HasQuestion: false };
@@ -126,7 +132,7 @@ public sealed class AssistantController : IDisposable
             return;
         }
 
-        _conversation = new Conversation(_chat);
+        _conversation = new Conversation(_chat, _answerSpeaker, OnSpeakingFailed);
         _wakePhraseListener.Pause();
         _pendingText.Clear();
         _batcher.Reset();
@@ -161,11 +167,15 @@ public sealed class AssistantController : IDisposable
     private sealed class Conversation
     {
         private readonly CancellationTokenSource _cancellation = new();
+        private readonly IAnswerSpeaker _answerSpeaker;
+        private readonly Action<string> _reportSpeakingFailure;
         private readonly Task<ChatStart> _start;
         private Task _answer = Task.CompletedTask;
 
-        public Conversation(IChatAssistant chat)
+        public Conversation(IChatAssistant chat, IAnswerSpeaker answerSpeaker, Action<string> reportSpeakingFailure)
         {
+            _answerSpeaker = answerSpeaker;
+            _reportSpeakingFailure = reportSpeakingFailure;
             _start = StartAsync(chat, _cancellation.Token);
         }
 
@@ -206,18 +216,28 @@ public sealed class AssistantController : IDisposable
 
         private async Task AnswerAsync(ConversationExchange exchange)
         {
+            var answer = await ReceiveAnswerAsync(exchange);
+            if (answer is not null)
+            {
+                await SpeakAsync(answer);
+            }
+        }
+
+        private async Task<string?> ReceiveAnswerAsync(ConversationExchange exchange)
+        {
             var cancellationToken = _cancellation.Token;
             var start = await _start;
             if (start.Chat is null)
             {
                 exchange.FailAnswer(start.Error ?? "ChatGPT is not available.");
-                return;
+                return null;
             }
 
             try
             {
                 var answer = await start.Chat.AskAsync(exchange.Question, exchange.UpdateAnswer, cancellationToken);
                 exchange.CompleteAnswer(answer);
+                return answer;
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
@@ -233,6 +253,24 @@ public sealed class AssistantController : IDisposable
             finally
             {
                 start.Chat.Dispose();
+            }
+
+            return null;
+        }
+
+        private async Task SpeakAsync(string answer)
+        {
+            var cancellationToken = _cancellation.Token;
+            try
+            {
+                await _answerSpeaker.SpeakAsync(answer, cancellationToken);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+            }
+            catch (Exception exception)
+            {
+                _reportSpeakingFailure($"Reading the answer aloud failed: {exception.Message}");
             }
         }
 

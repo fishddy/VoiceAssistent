@@ -84,6 +84,40 @@
                 <ComboBox x:Name="ModelBox" Grid.Row="1" Grid.Column="1" DisplayMemberPath="Label" Margin="0,2" />
             </Grid>
             <TextBlock Text="A new model is downloaded once when you save." Style="{StaticResource Hint}" />
+
+            <TextBlock Text="Spoken answers" Style="{StaticResource SectionHeader}" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="70" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="Read in" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" />
+                <ComboBox x:Name="AnswerVoiceBox" Grid.Column="1" DisplayMemberPath="Label" Margin="0,2" />
+                <TextBlock Text="German" Grid.Row="1" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" />
+                <ComboBox x:Name="GermanVoiceBox" Grid.Row="1" Grid.Column="1" DisplayMemberPath="Label" Margin="0,2" />
+                <TextBlock Text="English" Grid.Row="2" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" />
+                <ComboBox x:Name="EnglishVoiceBox" Grid.Row="2" Grid.Column="1" DisplayMemberPath="Label" Margin="0,2" />
+                <TextBlock Text="Volume" Grid.Row="3" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" />
+                <DockPanel Grid.Row="3" Grid.Column="1" Margin="0,4,0,2">
+                    <TextBlock x:Name="AnswerVolumeText" DockPanel.Dock="Right" Width="40" TextAlignment="Right" VerticalAlignment="Center" Foreground="#444444" />
+                    <Slider x:Name="AnswerVolumeSlider"
+                            Minimum="0"
+                            Maximum="100"
+                            SmallChange="1"
+                            LargeChange="10"
+                            IsSnapToTickEnabled="True"
+                            TickFrequency="5"
+                            VerticalAlignment="Center"
+                            ValueChanged="OnAnswerVolumeChanged" />
+                </DockPanel>
+            </Grid>
+            <TextBlock Text="Each voice is downloaded once when you save (~65 MB unless noted)." Style="{StaticResource Hint}" />
         </StackPanel>
 
         <StackPanel Grid.Column="2">
@@ -112,7 +146,12 @@
                 <TextBlock Text="Send after a pause of" VerticalAlignment="Center" Foreground="#444444" />
                 <TextBox x:Name="SendAfterPauseBox" Width="44" Margin="6,0" VerticalContentAlignment="Center" />
                 <TextBlock Text="seconds" VerticalAlignment="Center" Foreground="#444444" />
-            </StackPanel>        </StackPanel>
+            </StackPanel>
+
+            <TextBlock Text="Updates" Style="{StaticResource SectionHeader}" />
+            <CheckBox x:Name="InstallUpdatesBox" Content="Install new versions automatically when the app starts" />
+            <TextBlock x:Name="VersionText" Style="{StaticResource Hint}" />
+        </StackPanel>
 
         <DockPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,14,0,0" LastChildFill="True">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">

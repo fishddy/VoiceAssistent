@@ -1,6 +1,7 @@
 using System.Globalization;
 using VoiceAssistent.Audio;
 using VoiceAssistent.Configuration;
+using VoiceAssistent.Voice;
 
 namespace VoiceAssistent.Settings;
 
@@ -23,6 +24,17 @@ public static class SettingsChoices
         new("Small – faster, less accurate (~180 MB)", TranscriptionModel.Small),
         new("Base – fastest, least accurate (~60 MB)", TranscriptionModel.Base)
     ];
+
+    public static IReadOnlyList<Choice<AnswerVoice>> AnswerVoices { get; } =
+    [
+        new("German or English, matching the answer", AnswerVoice.Automatic),
+        new("Always the German voice", AnswerVoice.German),
+        new("Always the English voice", AnswerVoice.English),
+        new("Off – don't read answers aloud", AnswerVoice.Off)
+    ];
+
+    public static IReadOnlyList<Choice<string>> Voices(SpokenLanguage language) =>
+        PiperVoiceCatalog.VoicesFor(language).Select(voice => new Choice<string>(voice.Label, voice.Id)).ToList();
 
     public static IReadOnlyList<Choice<string?>> InputDevices(IEnumerable<AudioInputDevice> activeDevices) =>
     [

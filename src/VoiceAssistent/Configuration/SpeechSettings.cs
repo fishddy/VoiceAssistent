@@ -1,3 +1,5 @@
+using VoiceAssistent.Voice;
+
 namespace VoiceAssistent.Configuration;
 
 public sealed record SpeechSettings
@@ -16,6 +18,14 @@ public sealed record SpeechSettings
 
     public TranscriptionModel TranscriptionModel { get; init; } = TranscriptionModel.LargeV3Turbo;
 
+    public AnswerVoice AnswerVoice { get; init; } = AnswerVoice.Automatic;
+
+    public string GermanVoice { get; init; } = PiperVoiceCatalog.DefaultGermanVoiceId;
+
+    public string EnglishVoice { get; init; } = PiperVoiceCatalog.DefaultEnglishVoiceId;
+
+    public float AnswerVolume { get; init; } = 0.25f;
+
     internal void Validate()
     {
         ValidatePhrases(WakePhrases, nameof(WakePhrases));
@@ -29,6 +39,18 @@ public sealed record SpeechSettings
         InvalidSettingsException.ThrowUnless(
             Enum.IsDefined(TranscriptionModel),
             "Speech.TranscriptionModel is not a known model.");
+        InvalidSettingsException.ThrowUnless(
+            Enum.IsDefined(AnswerVoice),
+            "Speech.AnswerVoice must be Automatic, German, English or Off.");
+        InvalidSettingsException.ThrowUnless(
+            PiperVoiceCatalog.Contains(SpokenLanguage.German, GermanVoice),
+            "Speech.GermanVoice is not a known German voice.");
+        InvalidSettingsException.ThrowUnless(
+            PiperVoiceCatalog.Contains(SpokenLanguage.English, EnglishVoice),
+            "Speech.EnglishVoice is not a known English voice.");
+        InvalidSettingsException.ThrowUnless(
+            AnswerVolume is >= 0f and <= 1f,
+            "Speech.AnswerVolume must be between 0 and 1.");
     }
 
     private static void ValidatePhrases(IReadOnlyList<string>? phrases, string settingName)

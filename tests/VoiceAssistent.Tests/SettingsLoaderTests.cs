@@ -15,6 +15,9 @@ public class SettingsLoaderTests
         Assert.Null(settings.Speech.WakePhraseCulture);
         Assert.Null(settings.Speech.TranscriptionLanguage);
         Assert.Equal(TranscriptionModel.LargeV3Turbo, settings.Speech.TranscriptionModel);
+        Assert.Equal(AnswerVoice.Automatic, settings.Speech.AnswerVoice);
+        Assert.Equal(0.25f, settings.Speech.AnswerVolume);
+        Assert.True(settings.Updates.InstallAutomatically);
         Assert.Null(settings.Audio.InputDeviceId);
     }
 
@@ -90,6 +93,18 @@ public class SettingsLoaderTests
     }
 
     [Fact]
+    public void Parse_AnswerVoices_AreRead()
+    {
+        var settings = SettingsLoader.Parse(
+            """{ "Speech": { "AnswerVoice": "Off", "GermanVoice": "de_DE-ramona-low", "EnglishVoice": "en_US-ryan-medium", "AnswerVolume": 0.4 } }""");
+
+        Assert.Equal(AnswerVoice.Off, settings.Speech.AnswerVoice);
+        Assert.Equal("de_DE-ramona-low", settings.Speech.GermanVoice);
+        Assert.Equal("en_US-ryan-medium", settings.Speech.EnglishVoice);
+        Assert.Equal(0.4f, settings.Speech.AnswerVolume);
+    }
+
+    [Fact]
     public void Parse_ClosePhrases_AreRead()
     {
         var settings = SettingsLoader.Parse("""{ "Speech": { "ClosePhrases": ["danke", "das wars"] } }""");
@@ -114,8 +129,15 @@ public class SettingsLoaderTests
     [InlineData("""{ "Speech": { "WakePhraseMinimumConfidence": -0.1 } }""")]
     [InlineData("""{ "Speech": { "TranscriptionLanguage": " " } }""")]
     [InlineData("""{ "Speech": { "TranscriptionModel": "Huge" } }""")]
+    [InlineData("""{ "Speech": { "AnswerVoice": "French" } }""")]
+    [InlineData("""{ "Speech": { "GermanVoice": "en_US-lessac-medium" } }""")]
+    [InlineData("""{ "Speech": { "EnglishVoice": "unknown" } }""")]
+    [InlineData("""{ "Speech": { "EnglishVoice": null } }""")]
+    [InlineData("""{ "Speech": { "AnswerVolume": -0.1 } }""")]
+    [InlineData("""{ "Speech": { "AnswerVolume": 1.5 } }""")]
     [InlineData("""{ "Audio": null }""")]
     [InlineData("""{ "Chat": null }""")]
+    [InlineData("""{ "Updates": null }""")]
     [InlineData("""{ "Chat": { "Instructions": null } }""")]
     [InlineData("""{ "Chat": { "SendAfterPauseSeconds": 0 } }""")]
     [InlineData("""{ "Chat": { "SendAfterPauseSeconds": 11 } }""")]

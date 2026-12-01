@@ -36,6 +36,17 @@ public class AudioSamplesTests
     }
 
     [Fact]
+    public void Scale_MultipliesEverySampleAndKeepsTheOriginal()
+    {
+        float[] original = [0.5f, -1f, 0f];
+
+        var scaled = AudioSamples.Scale(original, 0.5f);
+
+        Assert.Equal([0.25f, -0.5f, 0f], scaled);
+        Assert.Equal([0.5f, -1f, 0f], original);
+    }
+
+    [Fact]
     public void RootMeanSquare_ComputesSignalLevel()
     {
         Assert.Equal(0.5f, AudioSamples.RootMeanSquare([0.5f, -0.5f, 0.5f, -0.5f]), precision: 5);
