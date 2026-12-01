@@ -17,7 +17,7 @@ public class SettingsLoaderTests
         Assert.Equal(TranscriptionModel.LargeV3Turbo, settings.Speech.TranscriptionModel);
         Assert.True(settings.Speech.ReadAnswersAloud);
         Assert.Equal(AnswerVoice.Automatic, settings.Speech.AnswerVoice);
-        Assert.Equal(0.25f, settings.Speech.AnswerVolume);
+        Assert.Equal(0.1f, settings.Speech.AnswerVolume);
         Assert.True(settings.Updates.InstallAutomatically);
         Assert.Null(settings.Audio.InputDeviceId);
     }

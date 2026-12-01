@@ -26,7 +26,7 @@ public sealed record SpeechSettings
 
     public string EnglishVoice { get; init; } = PiperVoiceCatalog.DefaultEnglishVoiceId;
 
-    public float AnswerVolume { get; init; } = 0.25f;
+    public float AnswerVolume { get; init; } = 0.1f;
 
     internal void Validate()
     {
