@@ -12,8 +12,10 @@ public static class PiperVoiceStore
     private const string ExtractionFolderName = ".extracting";
     private const string ArchiveExtension = ".tar.bz2";
     private const string PartialDownloadExtension = ".part";
+    private const int MoveAttempts = 20;
     private const string ReleaseUrl = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/";
 
+    private static readonly TimeSpan MoveRetryDelay = TimeSpan.FromMilliseconds(500);
     private static readonly string VoiceDirectory = Path.Combine(ModelFolder.Path, VoiceFolderName);
 
     public static bool IsDownloaded(PiperVoice voice) => Directory.Exists(GetVoicePath(voice));
@@ -82,7 +84,12 @@ public static class PiperVoiceStore
             await TarFile.ExtractToDirectoryAsync(decompressed, extractionPath, overwriteFiles: true, cancellationToken);
         }
 
-        Directory.Move(Path.Combine(extractionPath, voice.Name), voicePath);
+        await DirectoryMover.MoveAsync(
+            Path.Combine(extractionPath, voice.Name),
+            voicePath,
+            MoveAttempts,
+            MoveRetryDelay,
+            cancellationToken);
         Directory.Delete(extractionPath, recursive: true);
     }
 }
