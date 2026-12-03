@@ -53,6 +53,7 @@ public partial class SettingsWindow : Window
         ShowAnswerVolume();
         MarginBox.Text = _currentSettings.Overlay.Margin.ToString(CultureInfo.CurrentCulture);
         WakePhrasesBox.Text = PhraseList.Format(_currentSettings.Speech.WakePhrases);
+        FollowUpPhrasesBox.Text = PhraseList.Format(_currentSettings.Speech.FollowUpPhrases);
         ClosePhrasesBox.Text = PhraseList.Format(_currentSettings.Speech.ClosePhrases);
         ChatInstructionsBox.Text = _currentSettings.Chat.Instructions;
         SendAfterPauseBox.Text = _currentSettings.Chat.SendAfterPauseSeconds.ToString(CultureInfo.CurrentCulture);
@@ -129,6 +130,7 @@ public partial class SettingsWindow : Window
             Speech = _currentSettings.Speech with
             {
                 WakePhrases = PhraseList.Parse(WakePhrasesBox.Text),
+                FollowUpPhrases = PhraseList.Parse(FollowUpPhrasesBox.Text),
                 ClosePhrases = PhraseList.Parse(ClosePhrasesBox.Text),
                 TranscriptionLanguage = SelectedValue<string?>(LanguageBox),
                 TranscriptionModel = SelectedValue<TranscriptionModel>(ModelBox),

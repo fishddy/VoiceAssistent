@@ -128,12 +128,18 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="12" />
                     <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0">
                     <TextBlock Text="Open the box" Style="{StaticResource FieldLabel}" />
                     <TextBox x:Name="WakePhrasesBox" Style="{StaticResource MultiLineBox}" />
                 </StackPanel>
                 <StackPanel Grid.Column="2">
+                    <TextBlock Text="Ask a follow-up" Style="{StaticResource FieldLabel}" />
+                    <TextBox x:Name="FollowUpPhrasesBox" Style="{StaticResource MultiLineBox}" />
+                </StackPanel>
+                <StackPanel Grid.Column="4">
                     <TextBlock Text="Close the box" Style="{StaticResource FieldLabel}" />
                     <TextBox x:Name="ClosePhrasesBox" Style="{StaticResource MultiLineBox}" />
                 </StackPanel>

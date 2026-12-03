@@ -12,6 +12,8 @@ public sealed record SpeechSettings
 
     public float WakePhraseMinimumConfidence { get; init; } = 0.6f;
 
+    public IReadOnlyList<string> FollowUpPhrases { get; init; } = ["hey james"];
+
     public IReadOnlyList<string> ClosePhrases { get; init; } = ["thanks james", "danke james"];
 
     public string? TranscriptionLanguage { get; init; }
@@ -31,6 +33,7 @@ public sealed record SpeechSettings
     internal void Validate()
     {
         ValidatePhrases(WakePhrases, nameof(WakePhrases));
+        ValidatePhrases(FollowUpPhrases, nameof(FollowUpPhrases));
         ValidatePhrases(ClosePhrases, nameof(ClosePhrases));
         InvalidSettingsException.ThrowUnless(
             WakePhraseMinimumConfidence is >= 0f and <= 1f,

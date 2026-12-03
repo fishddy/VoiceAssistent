@@ -12,6 +12,7 @@ public class SettingsLoaderTests
 
         Assert.Equal(ScreenCorner.TopRight, settings.Overlay.Corner);
         Assert.Equal(["hey james"], settings.Speech.WakePhrases);
+        Assert.Equal(["hey james"], settings.Speech.FollowUpPhrases);
         Assert.Null(settings.Speech.WakePhraseCulture);
         Assert.Null(settings.Speech.TranscriptionLanguage);
         Assert.Equal(TranscriptionModel.LargeV3Turbo, settings.Speech.TranscriptionModel);
@@ -107,6 +108,14 @@ public class SettingsLoaderTests
     }
 
     [Fact]
+    public void Parse_FollowUpPhrases_AreRead()
+    {
+        var settings = SettingsLoader.Parse("""{ "Speech": { "FollowUpPhrases": ["james", "noch was"] } }""");
+
+        Assert.Equal(["james", "noch was"], settings.Speech.FollowUpPhrases);
+    }
+
+    [Fact]
     public void Parse_ClosePhrases_AreRead()
     {
         var settings = SettingsLoader.Parse("""{ "Speech": { "ClosePhrases": ["danke", "das wars"] } }""");
@@ -125,6 +134,8 @@ public class SettingsLoaderTests
     [InlineData("""{ "Overlay": { "Margin": -1 } }""")]
     [InlineData("""{ "Speech": { "WakePhrases": [] } }""")]
     [InlineData("""{ "Speech": { "ClosePhrases": [] } }""")]
+    [InlineData("""{ "Speech": { "FollowUpPhrases": [] } }""")]
+    [InlineData("""{ "Speech": { "FollowUpPhrases": [" "] } }""")]
     [InlineData("""{ "Speech": { "ClosePhrases": [""] } }""")]
     [InlineData("""{ "Speech": { "ClosePhrases": null } }""")]
     [InlineData("""{ "Speech": { "WakePhrases": ["  "] } }""")]

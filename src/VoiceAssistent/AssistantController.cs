@@ -13,7 +13,7 @@ public sealed class AssistantController : IDisposable
     private readonly DictationSession _dictation;
     private readonly OverlayWindow _overlay;
     private readonly ClosePhraseDetector _closePhraseDetector;
-    private readonly WakePhraseFinder _wakePhraseFinder;
+    private readonly FollowUpPhraseFinder _followUpPhraseFinder;
     private readonly IChatAssistant _chat;
     private readonly IAnswerSpeaker _answerSpeaker;
     private readonly UtteranceBatcher _batcher;
@@ -27,7 +27,7 @@ public sealed class AssistantController : IDisposable
         DictationSession dictation,
         OverlayWindow overlay,
         ClosePhraseDetector closePhraseDetector,
-        WakePhraseFinder wakePhraseFinder,
+        FollowUpPhraseFinder followUpPhraseFinder,
         IChatAssistant chat,
         IAnswerSpeaker answerSpeaker,
         UtteranceBatcher batcher,
@@ -38,7 +38,7 @@ public sealed class AssistantController : IDisposable
         _dictation = dictation;
         _overlay = overlay;
         _closePhraseDetector = closePhraseDetector;
-        _wakePhraseFinder = wakePhraseFinder;
+        _followUpPhraseFinder = followUpPhraseFinder;
         _chat = chat;
         _answerSpeaker = answerSpeaker;
         _batcher = batcher;
@@ -109,10 +109,10 @@ public sealed class AssistantController : IDisposable
             return;
         }
 
-        if (_conversation is { IsAnswered: true } && _wakePhraseFinder.TryFind(finalText, out var textAfterWakePhrase))
+        if (_conversation is { IsAnswered: true } && _followUpPhraseFinder.TryFind(finalText, out var textAfterFollowUpPhrase))
         {
             BeginFollowUpQuestion();
-            AddToQuestion(textAfterWakePhrase);
+            AddToQuestion(textAfterFollowUpPhrase);
             return;
         }
 
