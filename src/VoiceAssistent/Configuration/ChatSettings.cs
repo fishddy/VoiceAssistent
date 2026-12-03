@@ -3,7 +3,7 @@ namespace VoiceAssistent.Configuration;
 public sealed record ChatSettings
 {
     public const string DefaultInstructions =
-        "Keep your answers short: at most three short sentences, without headings or lists. "
+        "Keep your answers short: at most three short sentences, without headings, lists or emojis. "
         + "Answer in the language of my message. My messages come from speech recognition "
         + "and may contain small recognition errors.";
 

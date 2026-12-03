@@ -48,7 +48,7 @@ cd VoiceAssistent
 dotnet run --project src/VoiceAssistent
 ```
 
-On first start the speech model and the answer voices are downloaded; a tray notification shows while that happens. After that, say "hey james", ask your question, and say "thanks james" or "danke james" to close the overlay.
+On first start the speech model and the answer voices are downloaded; a tray notification shows while that happens. After that, say "hey james", ask your question, and say "thanks james" or "danke james" to close the overlay. To ask a follow-up question in the same ChatGPT chat, say "hey james" again once the answer is there.
 
 To run the tests:
 
@@ -63,7 +63,7 @@ The app runs in the system tray. Right-click the tray icon for **Settings…** a
 1. Audio is captured from the selected microphone (or the Windows default) and converted to 16 kHz mono.
 2. The wake phrase is detected with the classic Windows speech engine (`System.Speech`). Because that engine also matches similar-sounding phrases, the recognized audio is then transcribed with Whisper, and the overlay only opens if the transcript contains one of the wake phrases as whole words.
 3. After the wake phrase, speech is transcribed with [Whisper](https://github.com/openai/whisper) through [Whisper.net](https://github.com/sandrohanea/whisper.net). The text in the overlay is refreshed about once a second while you talk and finalized after a short pause.
-4. When you stop talking for the configured pause, what you said is sent to ChatGPT as a single question. The answer appears below your question, in an indented card marked "ChatGPT", while it is being written. Anything you say after that is ignored, except the close phrase.
+4. When you stop talking for the configured pause, what you said is sent to ChatGPT as a single question. The answer appears below your question, in an indented card marked "ChatGPT", while it is being written. While ChatGPT is answering, anything you say is ignored, except the close phrase. The status line at the top shows "Listening…" with a pulsing dot while a question is taken, and a hint to say the wake phrase once the answer is complete. Then say the wake phrase again to ask a follow-up question in the same chat; it stops the answer being read aloud. Text after the wake phrase in the same sentence becomes part of the question, so "hey james, and what about Spain?" works in one go.
 5. When the answer is complete, it is read aloud with a [Piper](https://github.com/rhasspy/piper) voice through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx). This runs locally on the CPU and costs nothing. With the automatic setting, the German or English voice is picked from the words in the answer. Saying the close phrase stops the reading. Pronunciation comes from [espeak-ng](https://github.com/espeak-ng/espeak-ng), which sherpa-onnx includes under the GPL-3.0 license.
 
 Models are stored in `%LOCALAPPDATA%\VoiceAssistent\Models`, and the answer voices in its `Voices` subfolder.

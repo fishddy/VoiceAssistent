@@ -16,7 +16,7 @@
             BorderBrush="#33FFFFFF">
         <StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                <Ellipse Width="8" Height="8" Fill="#FFD97757" VerticalAlignment="Center" />
+                <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="#FFD97757" VerticalAlignment="Center" />
                 <TextBlock x:Name="StatusText"
                            Margin="8,0,0,0"
                            FontSize="12"
