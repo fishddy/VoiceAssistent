@@ -2,6 +2,12 @@
 
 # Voice Assistent
 
+[![release](https://img.shields.io/github/v/release/fishddy/VoiceAssistent)](https://github.com/fishddy/VoiceAssistent/releases/latest)
+[![CI](https://github.com/fishddy/VoiceAssistent/actions/workflows/test.yml/badge.svg)](https://github.com/fishddy/VoiceAssistent/actions/workflows/test.yml)
+[![downloads](https://img.shields.io/github/downloads/fishddy/VoiceAssistent/total)](https://github.com/fishddy/VoiceAssistent/releases)
+![repo size](https://img.shields.io/github/repo-size/fishddy/VoiceAssistent)
+![top language](https://img.shields.io/github/languages/top/fishddy/VoiceAssistent)
+
 A Windows tray application that listens to a microphone for a wake phrase ("hey james"). When it hears it, a semi-transparent overlay with rounded corners appears on the main monitor and shows what you say. After a short pause, what you said is sent to ChatGPT and the answer appears right below it in the overlay. The overlay stays open until you say a close phrase ("thanks james" or "danke james"), then the app goes back to waiting for the wake phrase.
 
 Speech recognition runs locally. Only the transcribed text is sent to ChatGPT.
