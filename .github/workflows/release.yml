@@ -1,0 +1,51 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Check that the tag matches the project version
+        shell: pwsh
+        run: |
+          [xml]$project = Get-Content src/VoiceAssistent/VoiceAssistent.csproj
+          $projectVersion = "v$($project.Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1)"
+          if ($projectVersion -ne $env:GITHUB_REF_NAME) {
+            throw "Tag $env:GITHUB_REF_NAME does not match the project version $projectVersion."
+          }
+
+      - name: Run tests
+        run: dotnet test VoiceAssistent.slnx --configuration Release
+
+      - name: Publish single-file executable
+        run: >
+          dotnet publish src/VoiceAssistent
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeAllContentForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:DebugType=none
+          --output publish
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create $env:GITHUB_REF_NAME publish/VoiceAssistent.exe
+          --title "Voice Assistent $($env:GITHUB_REF_NAME.TrimStart('v'))"
+          --generate-notes
+          --verify-tag
