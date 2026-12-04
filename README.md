@@ -20,7 +20,7 @@ The requirements below about a microphone, a speech recognizer and an internet c
 
 When the downloaded `VoiceAssistent.exe` starts, it asks GitHub for the latest release. If that release is newer, it downloads the new `VoiceAssistent.exe`, checks it against the SHA-256 fingerprint GitHub lists for it, replaces itself and restarts. If the app's folder isn't writable, for example `Program Files`, the update goes to `%LOCALAPPDATA%\VoiceAssistent\App` instead, and the original copy hands over to that newer copy whenever it is started. A progress bar in the top right corner shows the download. If the check or download fails, for example without an internet connection, the current version simply keeps running.
 
-Versions run with `dotnet run` or built without `PublishSingleFile` never update themselves. To publish an update, raise `<Version>` in `src/VoiceAssistent/VoiceAssistent.csproj` and attach the single-file `VoiceAssistent.exe` to a GitHub release tagged with the same version, e.g. `v1.3.0`.
+Versions run with `dotnet run` or built without `PublishSingleFile` never update themselves. To publish an update, raise `<Version>` in `src/VoiceAssistent/VoiceAssistent.csproj`, merge it into `main` and push a tag with the same version, e.g. `git tag v1.5.0` and `git push origin v1.5.0`. The Release workflow then runs the tests, builds the single-file `VoiceAssistent.exe` and creates the GitHub release with it. It stops if the tag doesn't match the project version. The Test workflow runs the tests for every pull request and every push to `main`.
 
 ## Requirements
 
